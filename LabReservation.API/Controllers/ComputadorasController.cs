@@ -1,7 +1,6 @@
-using LabReservation.Domain.Entities;
+using LabReservation.Application.Contract;
+using LabReservation.Application.Dtos.Computadora;
 using LabReservation.Infrastructure.Exceptions;
-using LabReservation.Infrastructure.Interfaces;
-using LabReservation.Infrastructure.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LabReservation.API.Controllers;
@@ -10,96 +9,88 @@ namespace LabReservation.API.Controllers;
 [Route("api/[controller]")]
 public class ComputadorasController : ControllerBase
 {
-	private readonly IComputadoraRepository _repository;
-	private readonly ILaboratorioRepository _laboratorioRepository;
+    private readonly IComputadoraService _service;
 
-	public ComputadorasController(
-		IComputadoraRepository repository,
-		ILaboratorioRepository laboratorioRepository)
-	{
-		_repository = repository;
-		_laboratorioRepository = laboratorioRepository;
-	}
+    public ComputadorasController(IComputadoraService service)
+    {
+        _service = service;
+    }
 
-	private static ComputadoraModel ToModel(Computadora c) => new()
-	{
-		Id = c.Id,
-		Numero = c.Numero,
-		Marca = c.Marca,
-		EstaDisponible = c.EstaDisponible,
-		LaboratorioId = c.LaboratorioId
-	};
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<ComputadoraDto>>> GetAll()
+    {
+        var computadoras = await _service.ObtenerTodosAsync();
+        return Ok(computadoras);
+    }
 
-	[HttpGet]
-	public async Task<ActionResult<IEnumerable<ComputadoraModel>>> GetAll()
-	{
-		var computadoras = await _repository.GetAllAsync();
-		return Ok(computadoras.Select(ToModel));
-	}
+    [HttpGet("laboratorio/{laboratorioId:int}")]
+    public async Task<ActionResult<IEnumerable<ComputadoraDto>>> GetByLaboratorio(int laboratorioId)
+    {
+        var computadoras = await _service.ObtenerPorLaboratorioAsync(laboratorioId);
+        return Ok(computadoras);
+    }
 
-	[HttpGet("laboratorio/{laboratorioId:int}")]
-	public async Task<ActionResult<IEnumerable<ComputadoraModel>>> GetByLaboratorio(int laboratorioId)
-	{
-		var computadoras = await _repository.GetByLaboratorioAsync(laboratorioId);
-		return Ok(computadoras.Select(ToModel));
-	}
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<ComputadoraDto>> GetById(int id)
+    {
+        var computadora = await _service.ObtenerPorIdAsync(id);
+        if (computadora is null)
+            return NotFound(new ComputadoraNotFoundException(id).Message);
 
-	[HttpGet("{id:int}")]
-	public async Task<ActionResult<ComputadoraModel>> GetById(int id)
-	{
-		var computadora = await _repository.GetByIdAsync(id);
-		if (computadora is null)
-			return NotFound(new ComputadoraNotFoundException(id).Message);
+        return Ok(computadora);
+    }
 
-		return Ok(ToModel(computadora));
-	}
+    [HttpPost]
+    public async Task<ActionResult<ComputadoraDto>> Create(CrearComputadoraDto dto)
+    {
+        try
+        {
+            var creado = await _service.CrearAsync(dto);
+            return CreatedAtAction(nameof(GetById), new { id = creado.Id }, creado);
+        }
+        catch (LaboratorioNotFoundException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+        catch (ComputadoraException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
 
-	[HttpPost]
-	public async Task<ActionResult<ComputadoraModel>> Create(ComputadoraModel model)
-	{
-		if (!await _laboratorioRepository.ExistsAsync(model.LaboratorioId))
-			return BadRequest(new LaboratorioNotFoundException(model.LaboratorioId).Message);
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, ActualizarComputadoraDto dto)
+    {
+        try
+        {
+            await _service.ActualizarAsync(id, dto);
+            return NoContent();
+        }
+        catch (ComputadoraNotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (LaboratorioNotFoundException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+        catch (ComputadoraException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
 
-		var computadora = new Computadora
-		{
-			Numero = model.Numero,
-			Marca = model.Marca,
-			EstaDisponible = model.EstaDisponible,
-			LaboratorioId = model.LaboratorioId
-		};
-
-		await _repository.AddAsync(computadora);
-		model.Id = computadora.Id;
-
-		return CreatedAtAction(nameof(GetById), new { id = model.Id }, model);
-	}
-
-	[HttpPut("{id:int}")]
-	public async Task<IActionResult> Update(int id, ComputadoraModel model)
-	{
-		var computadora = await _repository.GetByIdAsync(id);
-		if (computadora is null)
-			return NotFound(new ComputadoraNotFoundException(id).Message);
-
-		if (!await _laboratorioRepository.ExistsAsync(model.LaboratorioId))
-			return BadRequest(new LaboratorioNotFoundException(model.LaboratorioId).Message);
-
-		computadora.Numero = model.Numero;
-		computadora.Marca = model.Marca;
-		computadora.EstaDisponible = model.EstaDisponible;
-		computadora.LaboratorioId = model.LaboratorioId;
-
-		await _repository.UpdateAsync(computadora);
-		return NoContent();
-	}
-
-	[HttpDelete("{id:int}")]
-	public async Task<IActionResult> Delete(int id)
-	{
-		if (!await _repository.ExistsAsync(id))
-			return NotFound(new ComputadoraNotFoundException(id).Message);
-
-		await _repository.DeleteAsync(id);
-		return NoContent();
-	}
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        try
+        {
+            await _service.EliminarAsync(id);
+            return NoContent();
+        }
+        catch (ComputadoraNotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+    }
 }

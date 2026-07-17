@@ -18,6 +18,7 @@
 	<ItemGroup>
 		<ProjectReference Include="..\LabReservation.Domain\LabReservation.Domain.csproj" />
 		<ProjectReference Include="..\LabReservation.Infrastructure\LabReservation.Infrastructure.csproj" />
+		<ProjectReference Include="..\LabReservation.Application\LabReservation.Application.csproj" />
 	</ItemGroup>
 
 </Project>

@@ -1,7 +1,6 @@
-using LabReservation.Domain.Entities;
+using LabReservation.Application.Contract;
+using LabReservation.Application.Dtos.Laboratorio;
 using LabReservation.Infrastructure.Exceptions;
-using LabReservation.Infrastructure.Interfaces;
-using LabReservation.Infrastructure.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LabReservation.API.Controllers;
@@ -10,99 +9,73 @@ namespace LabReservation.API.Controllers;
 [Route("api/[controller]")]
 public class LaboratoriosController : ControllerBase
 {
-	private readonly ILaboratorioRepository _repository;
+    private readonly ILaboratorioService _service;
 
-	public LaboratoriosController(ILaboratorioRepository repository)
-	{
-		_repository = repository;
-	}
+    public LaboratoriosController(ILaboratorioService service)
+    {
+        _service = service;
+    }
 
-	private static LaboratorioModel ToModel(Laboratorio l) => new()
-	{
-		Id = l.Id,
-		Nombre = l.Nombre,
-		Descripcion = l.Descripcion,
-		Tipo = l.Tipo.ToString(),
-		Capacidad = l.Capacidad,
-		Ubicacion = l.Ubicacion,
-		EstaDisponible = l.EstaDisponible
-	};
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<LaboratorioDto>>> GetAll()
+    {
+        var laboratorios = await _service.ObtenerTodosAsync();
+        return Ok(laboratorios);
+    }
 
-	[HttpGet]
-	public async Task<ActionResult<IEnumerable<LaboratorioModel>>> GetAll()
-	{
-		var laboratorios = await _repository.GetAllAsync();
-		return Ok(laboratorios.Select(ToModel));
-	}
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<LaboratorioDto>> GetById(int id)
+    {
+        var laboratorio = await _service.ObtenerPorIdAsync(id);
+        if (laboratorio is null)
+            return NotFound(new LaboratorioNotFoundException(id).Message);
 
-	[HttpGet("disponibles")]
-	public async Task<ActionResult<IEnumerable<LaboratorioModel>>> GetDisponibles()
-	{
-		var laboratorios = await _repository.GetDisponiblesAsync();
-		return Ok(laboratorios.Select(ToModel));
-	}
+        return Ok(laboratorio);
+    }
 
-	[HttpGet("{id:int}")]
-	public async Task<ActionResult<LaboratorioModel>> GetById(int id)
-	{
-		var laboratorio = await _repository.GetByIdAsync(id);
-		if (laboratorio is null)
-			return NotFound(new LaboratorioNotFoundException(id).Message);
+    [HttpPost]
+    public async Task<ActionResult<LaboratorioDto>> Create(CrearLaboratorioDto dto)
+    {
+        try
+        {
+            var creado = await _service.CrearAsync(dto);
+            return CreatedAtAction(nameof(GetById), new { id = creado.Id }, creado);
+        }
+        catch (LaboratorioException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
 
-		return Ok(ToModel(laboratorio));
-	}
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, ActualizarLaboratorioDto dto)
+    {
+        try
+        {
+            await _service.ActualizarAsync(id, dto);
+            return NoContent();
+        }
+        catch (LaboratorioNotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (LaboratorioException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
 
-	[HttpPost]
-	public async Task<ActionResult<LaboratorioModel>> Create(LaboratorioModel model)
-	{
-		if (!Enum.TryParse<TipoLaboratorio>(model.Tipo, true, out var tipo))
-			return BadRequest("Tipo de laboratorio no válido. Use: Computo, Redes, Electronica, Multimedia.");
-
-		var laboratorio = new Laboratorio
-		{
-			Nombre = model.Nombre,
-			Descripcion = model.Descripcion,
-			Tipo = tipo,
-			Capacidad = model.Capacidad,
-			Ubicacion = model.Ubicacion,
-			EstaDisponible = model.EstaDisponible
-		};
-
-		await _repository.AddAsync(laboratorio);
-		model.Id = laboratorio.Id;
-		model.Tipo = laboratorio.Tipo.ToString();
-
-		return CreatedAtAction(nameof(GetById), new { id = model.Id }, model);
-	}
-
-	[HttpPut("{id:int}")]
-	public async Task<IActionResult> Update(int id, LaboratorioModel model)
-	{
-		var laboratorio = await _repository.GetByIdAsync(id);
-		if (laboratorio is null)
-			return NotFound(new LaboratorioNotFoundException(id).Message);
-
-		if (!Enum.TryParse<TipoLaboratorio>(model.Tipo, true, out var tipo))
-			return BadRequest("Tipo de laboratorio no válido. Use: Computo, Redes, Electronica, Multimedia.");
-
-		laboratorio.Nombre = model.Nombre;
-		laboratorio.Descripcion = model.Descripcion;
-		laboratorio.Tipo = tipo;
-		laboratorio.Capacidad = model.Capacidad;
-		laboratorio.Ubicacion = model.Ubicacion;
-		laboratorio.EstaDisponible = model.EstaDisponible;
-
-		await _repository.UpdateAsync(laboratorio);
-		return NoContent();
-	}
-
-	[HttpDelete("{id:int}")]
-	public async Task<IActionResult> Delete(int id)
-	{
-		if (!await _repository.ExistsAsync(id))
-			return NotFound(new LaboratorioNotFoundException(id).Message);
-
-		await _repository.DeleteAsync(id);
-		return NoContent();
-	}
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        try
+        {
+            await _service.EliminarAsync(id);
+            return NoContent();
+        }
+        catch (LaboratorioNotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+    }
 }

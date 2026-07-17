@@ -1583,6 +1583,20 @@
           }
         }
       },
+      "LabReservation.Application/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "dependencies": {
+          "LabReservation.Domain": "1.0.0",
+          "LabReservation.Infrastructure": "1.0.0"
+        },
+        "compile": {
+          "bin/placeholder/LabReservation.Application.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/LabReservation.Application.dll": {}
+        }
+      },
       "LabReservation.Domain/1.0.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v8.0",
@@ -4481,6 +4495,11 @@
         "useSharedDesignerContext.txt"
       ]
     },
+    "LabReservation.Application/1.0.0": {
+      "type": "project",
+      "path": "../LabReservation.Application/LabReservation.Application.csproj",
+      "msbuildProject": "../LabReservation.Application/LabReservation.Application.csproj"
+    },
     "LabReservation.Domain/1.0.0": {
       "type": "project",
       "path": "../LabReservation.Domain/LabReservation.Domain.csproj",
@@ -4494,6 +4513,7 @@
   },
   "projectFileDependencyGroups": {
     "net8.0": [
+      "LabReservation.Application >= 1.0.0",
       "LabReservation.Domain >= 1.0.0",
       "LabReservation.Infrastructure >= 1.0.0",
       "Microsoft.EntityFrameworkCore.SqlServer >= 8.0.10",
@@ -4533,6 +4553,9 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
+            "C:\\Users\\emman\\Downloads\\sistema-reservas-laboratorio-main\\sistema-reservas-laboratorio\\LabReservation.Application\\LabReservation.Application.csproj": {
+              "projectPath": "C:\\Users\\emman\\Downloads\\sistema-reservas-laboratorio-main\\sistema-reservas-laboratorio\\LabReservation.Application\\LabReservation.Application.csproj"
+            },
             "C:\\Users\\emman\\Downloads\\sistema-reservas-laboratorio-main\\sistema-reservas-laboratorio\\LabReservation.Domain\\LabReservation.Domain.csproj": {
               "projectPath": "C:\\Users\\emman\\Downloads\\sistema-reservas-laboratorio-main\\sistema-reservas-laboratorio\\LabReservation.Domain\\LabReservation.Domain.csproj"
             },
