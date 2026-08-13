@@ -36,46 +36,21 @@ public class EstudiantesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<EstudianteDto>> Create(CrearEstudianteDto dto)
     {
-        try
-        {
-            var creado = await _service.CrearAsync(dto);
-            return CreatedAtAction(nameof(GetById), new { id = creado.Id }, creado);
-        }
-        catch (EstudianteException ex)
-        {
-            return BadRequest(ex.Message);
-        }
+        var creado = await _service.CrearAsync(dto);
+        return CreatedAtAction(nameof(GetById), new { id = creado.Id }, creado);
     }
 
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, ActualizarEstudianteDto dto)
     {
-        try
-        {
-            await _service.ActualizarAsync(id, dto);
-            return NoContent();
-        }
-        catch (EstudianteNotFoundException ex)
-        {
-            return NotFound(ex.Message);
-        }
-        catch (EstudianteException ex)
-        {
-            return BadRequest(ex.Message);
-        }
+        await _service.ActualizarAsync(id, dto);
+        return NoContent();
     }
 
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
-        try
-        {
-            await _service.EliminarAsync(id);
-            return NoContent();
-        }
-        catch (EstudianteNotFoundException ex)
-        {
-            return NotFound(ex.Message);
-        }
+        await _service.EliminarAsync(id);
+        return NoContent();
     }
 }

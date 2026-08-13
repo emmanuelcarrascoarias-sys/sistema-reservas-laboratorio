@@ -4528,11 +4528,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\emman\\Downloads\\sistema-reservas-laboratorio-main\\sistema-reservas-laboratorio\\LabReservation.API\\LabReservation.API.csproj",
+      "projectUniqueName": "C:\\Users\\emman\\Documents\\source\\sistema-reservas-laboratorio\\LabReservation.API\\LabReservation.API.csproj",
       "projectName": "LabReservation.API",
-      "projectPath": "C:\\Users\\emman\\Downloads\\sistema-reservas-laboratorio-main\\sistema-reservas-laboratorio\\LabReservation.API\\LabReservation.API.csproj",
+      "projectPath": "C:\\Users\\emman\\Documents\\source\\sistema-reservas-laboratorio\\LabReservation.API\\LabReservation.API.csproj",
       "packagesPath": "C:\\Users\\emman\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\emman\\Downloads\\sistema-reservas-laboratorio-main\\sistema-reservas-laboratorio\\LabReservation.API\\obj\\",
+      "outputPath": "C:\\Users\\emman\\Documents\\source\\sistema-reservas-laboratorio\\LabReservation.API\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -4553,14 +4553,14 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "C:\\Users\\emman\\Downloads\\sistema-reservas-laboratorio-main\\sistema-reservas-laboratorio\\LabReservation.Application\\LabReservation.Application.csproj": {
-              "projectPath": "C:\\Users\\emman\\Downloads\\sistema-reservas-laboratorio-main\\sistema-reservas-laboratorio\\LabReservation.Application\\LabReservation.Application.csproj"
+            "C:\\Users\\emman\\Documents\\source\\sistema-reservas-laboratorio\\LabReservation.Application\\LabReservation.Application.csproj": {
+              "projectPath": "C:\\Users\\emman\\Documents\\source\\sistema-reservas-laboratorio\\LabReservation.Application\\LabReservation.Application.csproj"
             },
-            "C:\\Users\\emman\\Downloads\\sistema-reservas-laboratorio-main\\sistema-reservas-laboratorio\\LabReservation.Domain\\LabReservation.Domain.csproj": {
-              "projectPath": "C:\\Users\\emman\\Downloads\\sistema-reservas-laboratorio-main\\sistema-reservas-laboratorio\\LabReservation.Domain\\LabReservation.Domain.csproj"
+            "C:\\Users\\emman\\Documents\\source\\sistema-reservas-laboratorio\\LabReservation.Domain\\LabReservation.Domain.csproj": {
+              "projectPath": "C:\\Users\\emman\\Documents\\source\\sistema-reservas-laboratorio\\LabReservation.Domain\\LabReservation.Domain.csproj"
             },
-            "C:\\Users\\emman\\Downloads\\sistema-reservas-laboratorio-main\\sistema-reservas-laboratorio\\LabReservation.Infrastructure\\LabReservation.Infrastructure.csproj": {
-              "projectPath": "C:\\Users\\emman\\Downloads\\sistema-reservas-laboratorio-main\\sistema-reservas-laboratorio\\LabReservation.Infrastructure\\LabReservation.Infrastructure.csproj"
+            "C:\\Users\\emman\\Documents\\source\\sistema-reservas-laboratorio\\LabReservation.Infrastructure\\LabReservation.Infrastructure.csproj": {
+              "projectPath": "C:\\Users\\emman\\Documents\\source\\sistema-reservas-laboratorio\\LabReservation.Infrastructure\\LabReservation.Infrastructure.csproj"
             }
           }
         }

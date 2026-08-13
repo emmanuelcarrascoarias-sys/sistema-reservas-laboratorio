@@ -43,54 +43,21 @@ public class ComputadorasController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ComputadoraDto>> Create(CrearComputadoraDto dto)
     {
-        try
-        {
-            var creado = await _service.CrearAsync(dto);
-            return CreatedAtAction(nameof(GetById), new { id = creado.Id }, creado);
-        }
-        catch (LaboratorioNotFoundException ex)
-        {
-            return BadRequest(ex.Message);
-        }
-        catch (ComputadoraException ex)
-        {
-            return BadRequest(ex.Message);
-        }
+        var creado = await _service.CrearAsync(dto);
+        return CreatedAtAction(nameof(GetById), new { id = creado.Id }, creado);
     }
 
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, ActualizarComputadoraDto dto)
     {
-        try
-        {
-            await _service.ActualizarAsync(id, dto);
-            return NoContent();
-        }
-        catch (ComputadoraNotFoundException ex)
-        {
-            return NotFound(ex.Message);
-        }
-        catch (LaboratorioNotFoundException ex)
-        {
-            return BadRequest(ex.Message);
-        }
-        catch (ComputadoraException ex)
-        {
-            return BadRequest(ex.Message);
-        }
+        await _service.ActualizarAsync(id, dto);
+        return NoContent();
     }
 
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
-        try
-        {
-            await _service.EliminarAsync(id);
-            return NoContent();
-        }
-        catch (ComputadoraNotFoundException ex)
-        {
-            return NotFound(ex.Message);
-        }
+        await _service.EliminarAsync(id);
+        return NoContent();
     }
 }

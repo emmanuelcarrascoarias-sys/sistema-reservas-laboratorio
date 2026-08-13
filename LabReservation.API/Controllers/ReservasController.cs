@@ -50,78 +50,21 @@ public class ReservasController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ReservaDto>> Create(CrearReservaDto dto)
     {
-        try
-        {
-            var creada = await _service.CrearAsync(dto);
-            return CreatedAtAction(nameof(GetById), new { id = creada.Id }, creada);
-        }
-        catch (EstudianteNotFoundException ex)
-        {
-            return BadRequest(ex.Message);
-        }
-        catch (LaboratorioNotFoundException ex)
-        {
-            return BadRequest(ex.Message);
-        }
-        catch (ComputadoraNotFoundException ex)
-        {
-            return BadRequest(ex.Message);
-        }
-        catch (ReservaSolapadaException ex)
-        {
-            return Conflict(ex.Message);
-        }
-        catch (ReservaException ex)
-        {
-            return BadRequest(ex.Message);
-        }
+        var creada = await _service.CrearAsync(dto);
+        return CreatedAtAction(nameof(GetById), new { id = creada.Id }, creada);
     }
 
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, ActualizarReservaDto dto)
     {
-        try
-        {
-            await _service.ActualizarAsync(id, dto);
-            return NoContent();
-        }
-        catch (ReservaNotFoundException ex)
-        {
-            return NotFound(ex.Message);
-        }
-        catch (EstudianteNotFoundException ex)
-        {
-            return BadRequest(ex.Message);
-        }
-        catch (LaboratorioNotFoundException ex)
-        {
-            return BadRequest(ex.Message);
-        }
-        catch (ComputadoraNotFoundException ex)
-        {
-            return BadRequest(ex.Message);
-        }
-        catch (ReservaSolapadaException ex)
-        {
-            return Conflict(ex.Message);
-        }
-        catch (ReservaException ex)
-        {
-            return BadRequest(ex.Message);
-        }
+        await _service.ActualizarAsync(id, dto);
+        return NoContent();
     }
 
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
-        try
-        {
-            await _service.EliminarAsync(id);
-            return NoContent();
-        }
-        catch (ReservaNotFoundException ex)
-        {
-            return NotFound(ex.Message);
-        }
+        await _service.EliminarAsync(id);
+        return NoContent();
     }
 }
