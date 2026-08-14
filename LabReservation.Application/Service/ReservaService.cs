@@ -59,99 +59,78 @@ public class ReservaService : IReservaService
 	public async Task<ReservaDto?> ObtenerPorIdAsync(int id)
 	{
 		var reserva = await _repository.GetByIdAsync(id);
-		return reserva is null ? null : ToDto(reserva);
+		if (reserva == null) throw new ReservaException($"Reserva con ID {id} no encontrada");
+		return ToDto(reserva);
 	}
 
 	public async Task<ReservaDto> CrearAsync(CrearReservaDto dto)
 	{
-		await ValidarAsync(dto.EstudianteId, dto.LaboratorioId, dto.ComputadoraId,
-			dto.FechaReserva, dto.HoraInicio, dto.HoraFin, dto.Proposito,
-			reservaIdAExcluir: null);
+		var estudianteExiste = await _estudianteRepository.GetByIdAsync(dto.EstudianteId);
+		if (estudianteExiste == null)
+			throw new ReservaException($"Estudiante con ID {dto.EstudianteId} no encontrado");
+
+		var laboratorioExiste = await _laboratorioRepository.GetByIdAsync(dto.LaboratorioId);
+		if (laboratorioExiste == null)
+			throw new ReservaException($"Laboratorio con ID {dto.LaboratorioId} no encontrado");
 
 		var reserva = new Reserva
 		{
 			EstudianteId = dto.EstudianteId,
 			LaboratorioId = dto.LaboratorioId,
 			ComputadoraId = dto.ComputadoraId,
-			FechaReserva = dto.FechaReserva.Date,
+			FechaReserva = dto.FechaReserva,
 			HoraInicio = dto.HoraInicio,
 			HoraFin = dto.HoraFin,
-			Proposito = dto.Proposito.Trim(),
-			Estado = EstadoReserva.Pendiente
+			Proposito = dto.Proposito
 		};
 
 		await _repository.AddAsync(reserva);
 		return ToDto(reserva);
 	}
 
-	public async Task ActualizarAsync(int id, ActualizarReservaDto dto)
+	public async Task<ReservaDto> ActualizarAsync(ActualizarReservaDto dto)
 	{
-		var reserva = await _repository.GetByIdAsync(id)
-			?? throw new ReservaNotFoundException(id);
-
-		await ValidarAsync(dto.EstudianteId, dto.LaboratorioId, dto.ComputadoraId,
-			dto.FechaReserva, dto.HoraInicio, dto.HoraFin, dto.Proposito,
-			reservaIdAExcluir: id);
-
-		if (!Enum.TryParse<EstadoReserva>(dto.Estado, true, out var estado))
-			throw new ReservaException("Estado de reserva no válido. Use: Pendiente, Confirmada, Cancelada, Completada.");
+		var reserva = await _repository.GetByIdAsync(dto.Id);
+		if (reserva == null)
+			throw new ReservaException($"Reserva con ID {dto.Id} no encontrada");
 
 		reserva.EstudianteId = dto.EstudianteId;
 		reserva.LaboratorioId = dto.LaboratorioId;
 		reserva.ComputadoraId = dto.ComputadoraId;
-		reserva.FechaReserva = dto.FechaReserva.Date;
+		reserva.FechaReserva = dto.FechaReserva;
 		reserva.HoraInicio = dto.HoraInicio;
 		reserva.HoraFin = dto.HoraFin;
-		reserva.Proposito = dto.Proposito.Trim();
-		reserva.Estado = estado;
+		reserva.Proposito = dto.Proposito;
+		reserva.Estado = Enum.Parse<EstadoReserva>(dto.Estado);
 
 		await _repository.UpdateAsync(reserva);
+		return ToDto(reserva);
 	}
 
 	public async Task EliminarAsync(int id)
 	{
-		if (!await _repository.ExistsAsync(id))
-			throw new ReservaNotFoundException(id);
+		var reserva = await _repository.GetByIdAsync(id);
+		if (reserva == null)
+			throw new ReservaException($"Reserva con ID {id} no encontrada");
 
-		await _repository.DeleteAsync(id);
+		await _repository.DeleteAsync(reserva);
 	}
 
-	/// <summary>
-	/// Valida cada campo de la reserva, incluyendo que no se solape con otra
-	/// reserva existente para el mismo laboratorio/computadora y horario.
-	/// </summary>
-	private async Task ValidarAsync(
-		int estudianteId,
-		int laboratorioId,
-		int? computadoraId,
-		DateTime fechaReserva,
-		TimeSpan horaInicio,
-		TimeSpan horaFin,
-		string proposito,
-		int? reservaIdAExcluir)
+	public async Task<IEnumerable<ReservaDto>> ObtenerReservasAsync(DateTime fecha)
 	{
-		if (!await _estudianteRepository.ExistsAsync(estudianteId))
-			throw new EstudianteNotFoundException(estudianteId);
+		var reservas = await _repository.GetByFechaAsync(fecha);
+		return reservas.Select(ToDto);
+	}
 
-		if (!await _laboratorioRepository.ExistsAsync(laboratorioId))
-			throw new LaboratorioNotFoundException(laboratorioId);
+	public async Task<IEnumerable<ReservaDto>> ObtenerReservasAsync(DateTime fecha, int laboratorioId)
+	{
+		var reservas = await _repository.GetByFechaYLaboratorioAsync(fecha, laboratorioId);
+		return reservas.Select(ToDto);
+	}
 
-		if (computadoraId.HasValue && !await _computadoraRepository.ExistsAsync(computadoraId.Value))
-			throw new ComputadoraNotFoundException(computadoraId.Value);
-
-		if (fechaReserva.Date < DateTime.UtcNow.Date)
-			throw new ReservaException("No se puede reservar en una fecha pasada.");
-
-		if (horaFin <= horaInicio)
-			throw new ReservaHorarioInvalidoException();
-
-		if (string.IsNullOrWhiteSpace(proposito))
-			throw new ReservaException("El propósito de la reserva es obligatorio.");
-
-		var haySolapamiento = await _repository.ExisteSolapamientoAsync(
-			laboratorioId, computadoraId, fechaReserva, horaInicio, horaFin, reservaIdAExcluir);
-
-		if (haySolapamiento)
-			throw new ReservaSolapadaException();
+	public async Task<IEnumerable<ReservaDto>> ObtenerReservasAsync(int laboratorioId, TimeSpan horaInicio, TimeSpan horaFin)
+	{
+		var reservas = await _repository.GetByLaboratorioYHorarioAsync(laboratorioId, horaInicio, horaFin);
+		return reservas.Select(ToDto);
 	}
 }
