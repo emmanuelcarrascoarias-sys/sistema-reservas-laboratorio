@@ -112,7 +112,7 @@ public class ReservaService : IReservaService
         if (reserva == null)
             throw new ReservaException($"Reserva con ID {id} no encontrada");
 
-        await _repository.DeleteAsync(reserva);
+        await _repository.DeleteAsync(id);
     }
 
     public async Task<IEnumerable<ReservaDto>> ObtenerReservasAsync(DateTime fecha)
