@@ -16,6 +16,16 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<LabReservationContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAngularApp", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200", "http://localhost:4300")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
 builder.Services.AddScoped<ILaboratorioRepository, LaboratorioRepository>();
 builder.Services.AddScoped<IComputadoraRepository, ComputadoraRepository>();
 builder.Services.AddScoped<IEstudianteRepository, EstudianteRepository>();
@@ -27,6 +37,8 @@ builder.Services.AddScoped<IEstudianteService, EstudianteService>();
 builder.Services.AddScoped<IReservaService, ReservaService>();
 
 var app = builder.Build();
+
+app.UseCors("AllowAngularApp");
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
