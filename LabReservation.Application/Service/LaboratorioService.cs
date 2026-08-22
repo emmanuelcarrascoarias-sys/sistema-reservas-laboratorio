@@ -3,6 +3,9 @@ using LabReservation.Application.Dtos.Laboratorio;
 using LabReservation.Domain.Entities;
 using LabReservation.Infrastructure.Exceptions;
 using LabReservation.Infrastructure.Interfaces;
+using System.Globalization;
+using System.Linq;
+using System.Text;
 
 namespace LabReservation.Application.Service;
 
@@ -81,9 +84,6 @@ public class LaboratorioService : ILaboratorioService
         await _repository.DeleteAsync(id);
     }
 
-    /// <summary>
-    /// Valida cada campo del laboratorio según las reglas de negocio.
-    /// </summary>
     private static TipoLaboratorio ValidarYObtenerTipo(string nombre, int capacidad, string ubicacion, string tipoTexto)
     {
         if (string.IsNullOrWhiteSpace(nombre))
@@ -96,11 +96,20 @@ public class LaboratorioService : ILaboratorioService
             throw new LaboratorioException("La capacidad debe ser mayor a 0.");
 
         if (string.IsNullOrWhiteSpace(ubicacion))
-            throw new LaboratorioException("La ubicación del laboratorio es obligatoria.");
+            throw new LaboratorioException("La ubicacion del laboratorio es obligatoria.");
 
-        if (!Enum.TryParse<TipoLaboratorio>(tipoTexto, true, out var tipo))
-            throw new LaboratorioException("Tipo de laboratorio no válido. Use: Computo, Redes, Electronica, Multimedia.");
+        var tipoNormalizado = QuitarTildes(tipoTexto);
+        if (!Enum.TryParse<TipoLaboratorio>(tipoNormalizado, true, out var tipo))
+            throw new LaboratorioException("Tipo de laboratorio no valido. Use: Computo, Redes, Electronica, Multimedia.");
 
         return tipo;
+    }
+
+    private static string QuitarTildes(string texto)
+    {
+        var normalizado = texto.Normalize(NormalizationForm.FormD);
+        var chars = normalizado.Where(c =>
+            CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark);
+        return new string(chars.ToArray()).Normalize(NormalizationForm.FormC);
     }
 }
